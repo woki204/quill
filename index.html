@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>כתיבה בנוצה</title>
+<meta name="claude:search" content="A photograph of a man at a wooden desk by an open window over an old seaside town, who dips his quill in the inkwell and writes your text on the sheet of paper in Hebrew handwriting, right to left, with scratching pen sounds. Type or paste text and watch it written by hand, then record the scene as a video to download. Also called a handwriting animation, quill pen writer or calligraphy video maker.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Gveret+Levin&family=Amatic+SC:wght@700&family=Playpen+Sans+Hebrew:wght@400&family=Heebo:wght@400;600;700&family=Frank+Ruhl+Libre:wght@700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--ink:#f4ece0;--mut:#cdbca6;--acc:#d9a441;--red:#b8432f;--focus:#ffd36a}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:#211812 radial-gradient(110% 60% at 50% 0,#4a3424 0,#211812 62%,#160f0b 100%);color:var(--ink);font:16px/1.55 Heebo,system-ui,sans-serif;overflow-x:clip;min-height:100vh}
+.band{padding-block:clamp(20px,3vw,40px);padding-inline:max(4vw,16px)}
+header{max-width:1000px;margin:0 auto;padding-bottom:14px!important}
+h1{font:700 clamp(32px,5vw,46px)/1.05 'Frank Ruhl Libre',Georgia,serif;margin:0 0 8px}
+header p{margin:0;color:var(--mut);max-width:64ch}
+main{padding-top:0!important}
+#fit{max-width:1000px;margin:0 auto;position:relative;border-radius:14px;overflow:hidden;box-shadow:0 20px 50px rgba(0,0,0,.55);background:#120c08}
+#cv{display:block;width:100%;height:auto;aspect-ratio:4/3}
+#recdot{position:absolute;top:14px;inset-inline-end:14px;display:none;align-items:center;gap:8px;background:rgba(0,0,0,.6);color:#fff;font:600 15px Heebo,sans-serif;padding:6px 12px;border-radius:999px}
+#recdot::before{content:"";width:12px;height:12px;border-radius:50%;background:#ff2a3d}
+#recdot.on{display:flex}
+#ctl{max-width:1000px;margin:0 auto;display:grid;gap:12px;padding-top:22px}
+#ctl label{font-weight:600}
+textarea{width:100%;font:16px/1.6 Heebo,sans-serif;background:#fbf5e8;color:#2a2119;border:0;border-radius:10px;padding:12px 14px;resize:vertical}
+.note{margin:-6px 0 0;font-size:13px;color:var(--mut)}
+.row{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center}
+.b{min-height:44px;padding:0 20px;border-radius:999px;border:2px solid var(--ink);background:transparent;color:var(--ink);font:600 16px Heebo,sans-serif;cursor:pointer}
+.b.pri{background:var(--acc);border-color:var(--acc);color:#231a10}
+.b.rec{border-color:#ff4d5e;color:#ffd9dd}
+.b.rec.on{background:#ff4d5e;color:#fff}
+.b:disabled{opacity:.4;cursor:default}
+input[type=range]{width:160px;height:44px;accent-color:var(--acc);vertical-align:middle}
+select{font:16px Heebo,sans-serif;min-height:44px;border-radius:10px;padding:0 10px;background:#fbf5e8;color:#2a2119;border:0;margin-inline-start:6px}
+.chk input{width:22px;height:22px;accent-color:var(--acc);vertical-align:middle;margin:0 0 0 6px}
+#msg{color:var(--focus);font-weight:600;min-height:1.5em;margin:0}
+#out{display:grid;gap:12px;background:rgba(255,255,255,.06);border-radius:14px;padding:16px}
+#out[hidden]{display:none}
+#out h2{font:700 22px/1.2 Heebo,sans-serif;margin:0}
+#vid{width:100%;max-width:560px;border-radius:10px;background:#000}
+button:focus-visible,textarea:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--focus);outline-offset:3px}
+</style>
+</head>
+<body>
+<header class="band">
+  <h1>כתיבה בנוצה</h1>
+  <p>כתבו טקסט ולחצו "כתוב", והכותב יטבול את הנוצה בדיו ויכתוב אותו על הדף בכתב יד. אפשר גם להקליד ישירות מהמקלדת. כדי ליצור סרטון, לחצו "הקלט וידאו" לפני הכתיבה.</p>
+</header>
+<main class="band">
+  <div id="fit">
+    <canvas id="cv" width="1440" height="1080" role="img" aria-label="אדם כותב בנוצה ליד חלון פתוח"></canvas>
+    <div id="recdot" aria-live="polite">מקליט <span id="rect">0:00</span></div>
+  </div>
+
+  <section id="ctl">
+    <div class="row">
+      <button class="b rec" id="rec" type="button">הקלט וידאו</button>
+      <span class="note" style="margin:0">ההקלטה כוללת את התמונה, הכתיבה והצלילים.</span>
+    </div>
+    <label for="src">הטקסט לכתיבה</label>
+    <textarea id="src" rows="4">שלום רב,
+מן החלון אני רואה את הים ואת חומות העיר העתיקה.
+כתבתי לך את המילים האלה לאט, באור של סוף היום.</textarea>
+    <p class="note">טקסט לדוגמה. דף אחד מכיל בערך 7 שורות קצרות. טקסט ארוך יותר ייכתב על דף חדש.</p>
+    <div class="row">
+      <button class="b pri" id="go" type="button">כתוב</button>
+      <button class="b" id="stop" type="button" disabled>עצור</button>
+      <button class="b" id="new" type="button">דף חדש</button>
+    </div>
+    <div class="row">
+      <label for="spd">מהירות</label>
+      <input type="range" id="spd" min="1" max="10" value="4">
+      <output id="spdo" for="spd"></output>
+      <label>כתב יד<select id="font"><option value="g">גברת לוין</option><option value="p">עגול</option><option value="a">דק</option></select></label>
+      <label class="chk"><input type="checkbox" id="zoom" checked>קירוב מצלמה</label>
+      <label class="chk"><input type="checkbox" id="snd" checked>צליל</label>
+    </div>
+    <p id="msg" aria-live="polite"></p>
+    <div id="out" hidden>
+      <h2>הסרטון שלך</h2>
+      <video id="vid" controls playsinline></video>
+      <div class="row">
+        <button class="b pri" id="dl" type="button">הורדת הסרטון</button>
+        <span id="outinfo" class="note" style="margin:0"></span>
+      </div>
+    </div>
+  </section>
+</main>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const cv=$('cv'),ctx=cv.getContext('2d');
+const src=$('src'),spd=$('spd'),snd=$('snd'),zoomC=$('zoom'),fontS=$('font'),go=$('go'),stopB=$('stop'),msg=$('msg');
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const hot=window.claude?.hot;
+const now=()=>performance.now();
+const ease=x=>x<.5?2*x*x:1-((-2*x+2)**2)/2;
+const lerp=(a,b,t)=>a+(b-a)*t;
+
+// ---- scene geometry (photo px, 1152x864) ----
+const IW=1152,IH=864,BASE=1440/IW;
+const TIP0=[564,566];
+const TL=[369,572],TR=[545,527],BR=[680,650],BL=[TL[0]+BR[0]-TR[0],TL[1]+BR[1]-TR[1]];
+const PW=364,PH=366;                       // paper drawing space
+const XR=335,XL=116,Y0=74,LH=30,MAXL=7;    // writing area on the paper
+const toImg=(x,y)=>[TL[0]+x/PW*(TR[0]-TL[0])+y/PH*(BL[0]-TL[0]),TL[1]+x/PW*(TR[1]-TL[1])+y/PH*(BL[1]-TL[1])];
+const WELL_UP=[516,432],WELL_IN=[515,468],WELL_RIM=[528,449];
+const FONTS={g:['"Gveret Levin"',27],p:['"Playpen Sans Hebrew"',22],a:['"Amatic SC"',30]};
+const fontOf=k=>{const f=FONTS[k]||FONTS.g;return `${f[1]}px ${f[0]},"Heebo",cursive`};
+
+// ---- images ----
+const load=s=>new Promise(r=>{const i=new Image();i.onload=()=>r(i);i.onerror=()=>r(null);i.src=s});
+let plate,arm,near,bottle,ready=false;
+const shadow=document.createElement('canvas');shadow.width=160;shadow.height=80;
+{const s=shadow.getContext('2d'),g=s.createRadialGradient(80,40,4,80,40,70);g.addColorStop(0,'rgba(40,25,15,.55)');g.addColorStop(1,'rgba(40,25,15,0)');
+  s.setTransform(1,0,0,.5,0,20);s.fillStyle=g;s.fillRect(0,0,160,160)}
+
+// ---- paper (written ink) ----
+const pc=document.createElement('canvas');pc.width=PW*2;pc.height=PH*2;const px=pc.getContext('2d');px.setTransform(2,0,0,2,0,0);
+const done=[];       // finished letters {c,x,y,w,a,f,d}
+function inkStyle(a){return `rgba(36,27,20,${a})`}
+function paintLetter(g,L,clip){
+  g.save();g.font=fontOf(L.f);g.direction=L.d;g.textAlign=L.d==='rtl'?'right':'left';
+  if(clip!=null){g.beginPath();if(L.d==='rtl')g.rect(L.x-clip*L.w-1,L.y-40,clip*L.w+2,60);else g.rect(L.x-1,L.y-40,clip*L.w+2,60);g.clip()}
+  g.fillStyle=inkStyle(L.a);g.shadowColor=inkStyle(L.a*.5);g.shadowBlur=.8;
+  g.fillText(L.c,L.x,L.y);g.restore()}
+function redrawPaper(){px.clearRect(0,0,PW,PH);done.forEach(L=>paintLetter(px,L,null))}
+
+// ---- writer state ----
+let line=0,curX=XR,lineDir=null,ink=0,fade={t0:-1,on:false};
+const tasks=[];let act=null;
+let tip=[...TIP0];            // current pen tip (photo px)
+let busy=false;
+function measure(c,f){px.save();px.font=fontOf(f);const w=px.measureText(c).width;px.restore();return w}
+const dirOf=s=>{const m=s.match(/[֐-׿]|[A-Za-z]/);return m?(/[A-Za-z]/.test(m[0])?'ltr':'rtl'):null};
+const speed=()=>+spd.value;   // 1..10
+function letterDur(w){return (900/(1+speed()*.55))*(.75+Math.random()*.5)*Math.max(.5,w/13)}
+
+function moveTo(target,dur,arc=0){act={k:'move',t0:now(),dur,from:[...tip],to:target,arc}}
+function startNext(){
+  if(act)return;
+  const t=tasks[0];if(!t){busy=false;setRun(false);return}
+  busy=true;
+  if(t.k==='char'){
+    const L=t;const c=L.c;
+    if(ink<.08){dip();return}
+    if(lineDir===null){const d=dirOf(c);if(d){lineDir=d;if(d==='ltr'&&curX===XR){curX=XL;moveTo(toImg(XL,Y0+line*LH-6),300);return}}}
+    const d=lineDir||'rtl',f=fontS.value,w=measure(c,f);
+    if(c===' '){tasks.shift();curX+=d==='rtl'?-w:w;const p=toImg(curX,Y0+line*LH-6);moveTo(p,letterDur(w)*.6);act.k='space';return}
+    if((d==='rtl'&&curX-w<XL)||(d==='ltr'&&curX+w>XR)){newLine();return}
+    tasks.shift();
+    const letter={c,x:curX,y:Y0+line*LH,w,a:.55+.45*Math.min(1,ink),f,d};
+    act={k:'write',t0:now(),dur:letterDur(w),L:letter,from:[...tip]};
+    ink-=1/26;scratch(act.dur/1000);
+  } else if(t.k==='line'){tasks.shift();newLine()}
+}
+function newLine(){
+  line++;lineDir=null;curX=XR;
+  if(line>=MAXL){pageTurn();return}
+  moveTo(toImg(XR,Y0+line*LH-6),520,-14)}
+function pageTurn(){act={k:'page',t0:now(),dur:1300};rustle()}
+function dip(){act={k:'dip',t0:now(),dur:2100,from:[...tip],clinked:false}}
+
+// pen tip during each action; returns true when done
+function stepAct(t){
+  if(!act)return;
+  const p=Math.min(1,(t-act.t0)/act.dur);
+  if(act.k==='move'||act.k==='space'){
+    const e=ease(p);tip=[lerp(act.from[0],act.to[0],e),lerp(act.from[1],act.to[1],e)+Math.sin(p*Math.PI)*(act.arc||0)];
+  } else if(act.k==='write'){
+    const L=act.L,dx=L.d==='rtl'?-p*L.w:p*L.w;
+    const wig=Math.sin(p*Math.PI*3.2)*5+Math.sin(p*Math.PI*7)*1.5;
+    const tp=toImg(L.x+dx,L.y-7+wig);
+    const k=Math.min(1,p*6);tip=[lerp(act.from[0],tp[0],k),lerp(act.from[1],tp[1],k)];
+  } else if(act.k==='dip'){
+    // to the inkwell, down, wait, up, wipe on the rim, back above the paper
+    const T=act.dur,ms=p*T,F=act.from,back=lineDir==='ltr'?toImg(curX,Y0+line*LH-6):toImg(curX,Y0+line*LH-6);
+    const seg=[[0,650,F,WELL_UP,-30],[650,900,WELL_UP,WELL_IN,0],[900,1250,WELL_IN,WELL_IN,0],[1250,1450,WELL_IN,WELL_UP,0],[1450,1600,WELL_UP,WELL_RIM,0],[1600,2100,WELL_RIM,back,-24]];
+    for(const [a,b,A,B,arc] of seg)if(ms>=a&&ms<=b){const q=ease((ms-a)/(b-a));tip=[lerp(A[0],B[0],q),lerp(A[1],B[1],q)+Math.sin(q*Math.PI)*arc];break}
+    if(ms>860&&!act.clinked){act.clinked=true;clink()}
+    if(ms>1000)ink=1;
+  } else if(act.k==='page'){
+    fade.on=true;fade.p=p;
+    if(p>=1){done.length=0;redrawPaper();fade.on=false;line=0;curX=XR;lineDir=null;moveTo(toImg(XR,Y0-6),500,-10);return}
+  }
+  if(p>=1){
+    if(act.k==='write'){done.push(act.L);paintLetter(px,act.L,null);curX+=act.L.d==='rtl'?-act.L.w:act.L.w;save()}
+    act=null;startNext()}
+}
+
+// ---- drawing ----
+let cam={z:1,cx:IW/2,cy:IH/2},idleSince=now();
+function camera(t){
+  const want=zoomC.checked&&!reduce&&(busy||t-idleSince<2200);
+  const zt=want?1.75:1,ct=want?[560,548]:[IW/2,IH/2];
+  const k=1-Math.exp(-(16.7)/900);
+  cam.z+= (zt-cam.z)*k;cam.cx+=(ct[0]-cam.cx)*k;cam.cy+=(ct[1]-cam.cy)*k;
+  const hw=IW/2/cam.z,hh=IH/2/cam.z;
+  const cx=Math.min(IW-hw,Math.max(hw,cam.cx)),cy=Math.min(IH-hh,Math.max(hh,cam.cy));
+  const s=BASE*cam.z;return [s,720-cx*s,540-cy*s]}
+function draw(){
+  const t=now();
+  if(!ready){ctx.setTransform(1,0,0,1,0,0);ctx.fillStyle='#120c08';ctx.fillRect(0,0,1440,1080);requestAnimationFrame(draw);return}
+  stepAct(t);
+  if(busy)idleSince=t;
+  const [s,ox,oy]=camera(t);
+  ctx.setTransform(s,0,0,s,ox,oy);
+  ctx.drawImage(plate,0,0);
+  // ink on the paper
+  ctx.save();
+  const ux=(TR[0]-TL[0])/PW,uy=(TR[1]-TL[1])/PW,vx=(BL[0]-TL[0])/PH,vy=(BL[1]-TL[1])/PH;
+  ctx.transform(ux,uy,vx,vy,TL[0],TL[1]);
+  if(fade.on)ctx.globalAlpha=Math.max(0,1-fade.p*1.6);
+  ctx.drawImage(pc,0,0,PW,PH);
+  if(act&&act.k==='write'){const p=Math.min(1,(t-act.t0)/act.dur);paintLetter(ctx,act.L,p)}
+  ctx.restore();
+  // breathing of the hand while it rests
+  const idle=!act?[Math.sin(t/900)*.6,Math.sin(t/1300)*.5]:[0,0];
+  const M=armMotion([tip[0]+idle[0],tip[1]+idle[1]]);
+  // soft shadow of the hand on the paper
+  const hs=M([600,570]);
+  ctx.save();ctx.globalCompositeOperation='multiply';ctx.globalAlpha=.55;
+  ctx.drawImage(shadow,hs[0]-95,hs[1]-25,170,70);ctx.restore();
+  // hand and quill move as one; the forearm bends smoothly back to the shoulder
+  drawWarped(M);
+  // inkwell glass in front of a dipped quill, and the other arm in front of all
+  ctx.drawImage(bottle,480,440);
+  ctx.drawImage(near,660,540);
+  if(rec)$('rect').textContent=fmt((t-recStart)/1000);
+  requestAnimationFrame(draw)}
+// arm: rigid turn about the elbow plus reach, faded out toward the shoulder
+const PIV=[900,560],AX=540,AY=380,AW=480,AH=340,CELL=24;
+const wOf=(x,y)=>{const t=Math.min(1,Math.max(0,(x-705)/(930-705)));return 1-t*t*(3-2*t)};
+function armMotion(t){
+  const v0=[TIP0[0]-PIV[0],TIP0[1]-PIV[1]],v=[t[0]-PIV[0],t[1]-PIV[1]];
+  const th=Math.atan2(v[1],v[0])-Math.atan2(v0[1],v0[0]),c=Math.cos(th),s=Math.sin(th);
+  const rt=[PIV[0]+v0[0]*c-v0[1]*s,PIV[1]+v0[0]*s+v0[1]*c],dx=t[0]-rt[0],dy=t[1]-rt[1];
+  return p=>{const qx=p[0]-PIV[0],qy=p[1]-PIV[1],w=wOf(p[0],p[1]);
+    const mx=PIV[0]+qx*c-qy*s+dx,my=PIV[1]+qx*s+qy*c+dy;return [p[0]+w*(mx-p[0]),p[1]+w*(my-p[1])]}}
+let cells=null;
+function buildCells(){
+  const o=document.createElement('canvas');o.width=AW;o.height=AH;const g=o.getContext('2d');g.drawImage(arm,0,0);
+  const a=g.getImageData(0,0,AW,AH).data;cells=[];
+  for(let y=0;y<AH;y+=CELL)for(let x=0;x<AW;x+=CELL){let hit=false;
+    for(let yy=y;yy<Math.min(AH,y+CELL)&&!hit;yy+=2)for(let xx=x;xx<Math.min(AW,x+CELL);xx+=2)if(a[(yy*AW+xx)*4+3]>8){hit=true;break}
+    if(hit)cells.push([x,y,Math.min(CELL,AW-x),Math.min(CELL,AH-y)])}}
+function tri(s0,s1,s2,d0,d1,d2){
+  const den=(s1[0]-s0[0])*(s2[1]-s0[1])-(s2[0]-s0[0])*(s1[1]-s0[1]);if(!den)return;
+  const a=((d1[0]-d0[0])*(s2[1]-s0[1])-(d2[0]-d0[0])*(s1[1]-s0[1]))/den,
+        b=((d1[1]-d0[1])*(s2[1]-s0[1])-(d2[1]-d0[1])*(s1[1]-s0[1]))/den,
+        c=((d2[0]-d0[0])*(s1[0]-s0[0])-(d1[0]-d0[0])*(s2[0]-s0[0]))/den,
+        d=((d2[1]-d0[1])*(s1[0]-s0[0])-(d1[1]-d0[1])*(s2[0]-s0[0]))/den;
+  const e=d0[0]-a*s0[0]-c*s0[1],f=d0[1]-b*s0[0]-d*s0[1];
+  const cx=(d0[0]+d1[0]+d2[0])/3,cy=(d0[1]+d1[1]+d2[1])/3,g=p=>{const l=Math.hypot(p[0]-cx,p[1]-cy)||1;return [p[0]+(p[0]-cx)/l*.7,p[1]+(p[1]-cy)/l*.7]};
+  const D0=g(d0),D1=g(d1),D2=g(d2);
+  ctx.save();ctx.beginPath();ctx.moveTo(D0[0],D0[1]);ctx.lineTo(D1[0],D1[1]);ctx.lineTo(D2[0],D2[1]);ctx.closePath();ctx.clip();
+  ctx.transform(a,b,c,d,e,f);ctx.drawImage(arm,AX,AY);ctx.restore()}
+function drawWarped(M){
+  if(!cells)buildCells();
+  for(const [x,y,w,h] of cells){
+    const X=AX+x,Y=AY+y,p00=[X,Y],p10=[X+w,Y],p01=[X,Y+h],p11=[X+w,Y+h];
+    if(X+w<=700){ // fully rigid part: one transform for the cell
+      const q00=M(p00),q10=M(p10),q01=M(p01);
+      tri(p00,p10,p01,q00,q10,q01);tri(p10,p11,p01,q10,M(p11),q01);continue}
+    const q00=M(p00),q10=M(p10),q01=M(p01),q11=M(p11);
+    tri(p00,p10,p01,q00,q10,q01);tri(p10,p11,p01,q10,q11,q01)}}
+const fmt=s=>Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0');
+
+// ---- sound ----
+let ac,nb,mg,dest;
+function A(){try{if(!ac){ac=new(window.AudioContext||window.webkitAudioContext)();
+  nb=ac.createBuffer(1,ac.sampleRate*2,ac.sampleRate);const d=nb.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
+  mg=ac.createGain();mg.gain.value=.9;mg.connect(ac.destination);
+  if(ac.createMediaStreamDestination){dest=ac.createMediaStreamDestination();mg.connect(dest)}}
+  if(ac.state==='suspended')ac.resume()}catch(e){}}
+const on=()=>ac&&snd.checked&&ac.state==='running';
+function noise(t,dur,type,f,q,g,att=.01){const s=ac.createBufferSource(),b=ac.createBiquadFilter(),v=ac.createGain();
+  s.buffer=nb;b.type=type;b.frequency.value=f;b.Q.value=q;
+  v.gain.setValueAtTime(.0001,t);v.gain.linearRampToValueAtTime(g,t+att);v.gain.exponentialRampToValueAtTime(.0001,t+dur);
+  s.connect(b);b.connect(v);v.connect(mg);s.start(t,Math.random());s.stop(t+dur+.05)}
+function scratch(sec){if(!on())return;const t=ac.currentTime,n=3+Math.floor(Math.random()*2);
+  for(let i=0;i<n;i++)noise(t+i*sec/n,sec/n*1.1,'bandpass',3200+Math.random()*2200,1.4,.11+Math.random()*.06,.015)}
+function clink(){if(!on())return;const t=ac.currentTime;
+  [[2350,.07,.35],[4700,.03,.2],[3100,.03,.25]].forEach(([f,g,d])=>{const o=ac.createOscillator(),v=ac.createGain();o.frequency.value=f;
+    v.gain.setValueAtTime(.0001,t);v.gain.exponentialRampToValueAtTime(g,t+.004);v.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(v);v.connect(mg);o.start(t);o.stop(t+d+.02)});
+  noise(t+.05,.12,'lowpass',900,.7,.05)}
+function rustle(){if(!on())return;const t=ac.currentTime;noise(t,.7,'bandpass',1800,.6,.12,.12);noise(t+.35,.5,'highpass',3000,.5,.06,.08)}
+
+// ---- queue text ----
+function wrapWords(text){
+  const f=fontS.value,out=[],max=XR-XL;
+  text.replace(/\r/g,'').split('\n').forEach(p=>{let ln='';
+    p.split(/ +/).filter(Boolean).forEach(w=>{const tryL=ln?ln+' '+w:w;
+      if(measure(tryL,f)<=max)ln=tryL;else{if(ln)out.push(ln);ln=w}});
+    out.push(ln)});
+  return out}
+const setRun=b=>stopB.disabled=!b;
+function stop(){tasks.length=0;setRun(false)}
+function run(){A();stop();
+  const L=wrapWords(src.value);
+  L.forEach((l,i)=>{if(i>0||curX!==XR)tasks.push({k:'line'});[...l].forEach(c=>tasks.push({k:'char',c}))});
+  setRun(true);idleSince=now();startNext()}
+go.addEventListener('click',run);
+stopB.addEventListener('click',stop);
+$('new').addEventListener('click',()=>{A();stop();if(act&&act.k!=='page')act=null;pageTurn()});
+const spdo=$('spdo');const showSpd=()=>spdo.textContent=['','איטי מאוד','איטי','רגוע','רגיל','רגיל','זריז','זריז','מהיר','מהיר','מהיר מאוד'][spd.value];
+spd.addEventListener('input',()=>{showSpd();save()});
+[src,snd,zoomC,fontS].forEach(e=>e.addEventListener('input',save));fontS.addEventListener('change',save);
+let mt;const flash=t=>{msg.textContent=t;clearTimeout(mt);mt=setTimeout(()=>msg.textContent='',3500)};
+
+// type straight from the keyboard
+document.addEventListener('keydown',e=>{
+  const t=e.target;
+  if(t.closest&&t.closest('textarea,input,select,video'))return;
+  if(e.ctrlKey||e.metaKey||e.altKey)return;
+  if(t.closest&&t.closest('button')&&(e.key==='Enter'||e.key===' '))return;
+  if(e.key==='Enter'){e.preventDefault();A();tasks.push({k:'line'});setRun(true);startNext()}
+  else if(e.key.length===1){e.preventDefault();A();tasks.push({k:'char',c:e.key});setRun(true);startNext()}});
+
+// ---- video recording ----
+let rec=null,chunks=[],recStart=0,recBlob=null,recExt='webm',recUrl='',dl=null;
+window.claude?.use?.('downloads').then(d=>dl=d,()=>{});
+const recB=$('rec');
+function pickMime(){if(!window.MediaRecorder)return null;
+  for(const m of['video/mp4;codecs=avc1.42E01E,mp4a.40.2','video/mp4;codecs=avc1,mp4a.40.2','video/mp4','video/webm;codecs=vp9,opus','video/webm;codecs=vp8,opus','video/webm'])
+    if(MediaRecorder.isTypeSupported(m))return m;return ''}
+recB.addEventListener('click',()=>{
+  if(rec){rec.stop();return}
+  const mime=pickMime();
+  if(mime===null||!cv.captureStream){flash('הדפדפן הזה לא יכול להקליט וידאו. נסו ב-Chrome, Edge או Safari עדכני.');return}
+  A();
+  const vs=cv.captureStream(30);
+  const tracks=[...vs.getVideoTracks(),...(dest?dest.stream.getAudioTracks():[])];
+  try{rec=new MediaRecorder(new MediaStream(tracks),mime?{mimeType:mime,videoBitsPerSecond:9e6}:{videoBitsPerSecond:9e6})}
+  catch(e){rec=null;flash('לא הצלחתי להתחיל הקלטה בדפדפן הזה.');return}
+  chunks=[];
+  rec.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data)};
+  rec.onstop=()=>{const type=(rec&&rec.mimeType)||mime||'video/webm';
+    recBlob=new Blob(chunks,{type});recExt=/mp4/.test(type)?'mp4':'webm';
+    vs.getTracks().forEach(t=>t.stop());rec=null;
+    recB.textContent='הקלט וידאו';recB.classList.remove('on');$('recdot').classList.remove('on');
+    if(recUrl)URL.revokeObjectURL(recUrl);recUrl=URL.createObjectURL(recBlob);
+    $('vid').src=recUrl;$('out').hidden=false;
+    $('outinfo').textContent=`קובץ ${recExt.toUpperCase()}, ${(recBlob.size/1048576).toFixed(1)} MB`;
+    $('out').scrollIntoView({behavior:reduce?'auto':'smooth',block:'nearest'})};
+  rec.start(250);recStart=now();
+  recB.textContent='עצור הקלטה';recB.classList.add('on');$('recdot').classList.add('on');
+  flash('ההקלטה התחילה. עכשיו לחצו "כתוב", או הקלידו.')});
+$('dl').addEventListener('click',async()=>{
+  if(!recBlob)return;
+  const name=`כתיבה בנוצה.${recExt}`;
+  if(!dl){
+    if(window.claude){flash('אי אפשר להוריד קבצים בתצוגה הזו. פתחו את הדף ב-claude.ai.');return}
+    const a=document.createElement('a');a.href=recUrl;a.download=name;document.body.append(a);a.click();a.remove();flash('הסרטון ירד למחשב');return}
+  try{await dl.save({filename:name,data:recBlob});flash('הסרטון נשמר במחשב')}
+  catch(e){const c=e&&e.code;
+    flash(c==='declined'?'ההורדה בוטלה':c==='rate_limited'?'רגע, נסו שוב בעוד כמה שניות':c==='too_large'?'הסרטון גדול מדי, נסו הקלטה קצרה יותר':c==='host_unavailable'?'אי אפשר לשמור קבצים כאן. פתחו את הדף בדפדפן במחשב.':'ההורדה לא הצליחה')}});
+
+// ---- state kept across new versions ----
+function stateOf(){return{t:src.value,s:spd.value,m:snd.checked,z:zoomC.checked,f:fontS.value,
+  W:done.map(L=>[L.c,+L.x.toFixed(1),L.y,+L.w.toFixed(1),+L.a.toFixed(2),L.f,L.d]),line,curX,lineDir}}
+function save(){hot?.snapshot(stateOf)}
+function start(d){d=d||{};
+  if(typeof d.t==='string'){src.value=d.t;spd.value=d.s;snd.checked=d.m;zoomC.checked=d.z!==false;fontS.value=d.f||'g'}
+  showSpd();
+  if(Array.isArray(d.W)){d.W.forEach(([c,x,y,w,a,f,dd])=>done.push({c,x,y,w,a,f,d:dd}));line=d.line|0;curX=d.curX??XR;lineDir=d.lineDir??null}}
+hot?.ready?hot.ready(start):start(hot?.data??{});
+requestAnimationFrame(draw);
+Promise.all([load('plate.jpg'),load('arm.webp'),load('near.webp'),load('bottle.webp'),
+  document.fonts?Promise.all([document.fonts.load('27px "Gveret Levin"','שלום'),document.fonts.load('22px "Playpen Sans Hebrew"','שלום'),document.fonts.load('30px "Amatic SC"','שלום')]).catch(()=>{}):0])
+  .then(([a,b,c,e])=>{plate=a;arm=b;near=c;bottle=e;ready=!!(a&&b&&c&&e);redrawPaper();if(!ready)flash('התמונה לא נטענה. רעננו את הדף.')});
+}
+</script>
+</body>
+</html>

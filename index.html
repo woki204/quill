@@ -275,7 +275,9 @@ let ac,nb,mg,dest;
 function A(){try{if(!ac){ac=new(window.AudioContext||window.webkitAudioContext)();
   nb=ac.createBuffer(1,ac.sampleRate*2,ac.sampleRate);const d=nb.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
   mg=ac.createGain();mg.gain.value=.9;mg.connect(ac.destination);
-  if(ac.createMediaStreamDestination){dest=ac.createMediaStreamDestination();mg.connect(dest)}}
+  if(ac.createMediaStreamDestination){dest=ac.createMediaStreamDestination();mg.connect(dest);
+    // keep the recorded audio running through silences, or the recorder packs sounds together and the video drifts out of sync (-90 dB, recording only)
+    const ka=ac.createBufferSource(),kg=ac.createGain();ka.buffer=nb;ka.loop=true;kg.gain.value=3e-5;ka.connect(kg);kg.connect(dest);ka.start()}}
   if(ac.state==='suspended')ac.resume()}catch(e){}}
 const on=()=>ac&&snd.checked&&ac.state==='running';
 function noise(t,dur,type,f,q,g,att=.01){const s=ac.createBufferSource(),b=ac.createBiquadFilter(),v=ac.createGain();
